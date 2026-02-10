@@ -1,34 +1,36 @@
 import os
-from sqlalchemy import create_engine, text
-from sqlalchemy.orm import sessionmaker
+from sqlmodel import SQLModel, create_engine
 from dotenv import load_dotenv
 
-# Load environment variables
+# Models ko import karna zaroori hai taake metadata register ho jaye
+from models.conversation import Conversation
+from models.finance_task import FinanceTask
+from models.message import Message
+
 load_dotenv()
 
-# Get database URL from environment
+# Neon Serverless DB URL
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 if not DATABASE_URL:
-    print("Error: DATABASE_URL not found in environment variables")
-    exit(1)
+    raise ValueError("DATABASE_URL check karen! .env file missing hai.")
 
-# Create the database engine
-engine = create_engine(DATABASE_URL)
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+# Engine creation with connection pooling for Neon Serverless
+engine = create_engine(
+    DATABASE_URL, 
+    echo=True, # Logs dikhaye ga debugging ke liye
+    connect_args={"sslmode": "require"} # Neon DB ke liye zaroori hai
+)
 
-
-def create_tables():
-    # In a real implementation, you would define your tables here
-    # For now, we'll just test the connection
+def create_db_and_tables():
+    """Neon DB mein stateless architecture ke tables create karta hai"""
+    print("⏳ Tables create ho rahe hain...")
     try:
-        with engine.connect() as connection:
-            result = connection.execute(text("SELECT 1"))
-            print("Database connection successful!")
+        # SQLModel ki metadata use karen jo specs ki requirement hai
+        SQLModel.metadata.create_all(engine)
+        print("✅ Database tables created successfully!")
     except Exception as e:
-        print(f"Database connection failed: {e}")
-
+        print(f"❌ Error: {e}")
 
 if __name__ == "__main__":
-    create_tables()
-    print("Migration completed!")
+    create_db_and_tables()

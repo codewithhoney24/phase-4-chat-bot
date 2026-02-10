@@ -12,32 +12,42 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // TODO: Integrate with Better Auth
-    // For now, return a mock response
-    console.log('[v0] Login attempt for email:', email);
+    // Forward the request to the backend
+    const backendResponse = await fetch(`${process.env.BACKEND_URL || process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000'}/auth/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        username: email, // Backend expects 'username' field
+        password
+      }),
+    });
 
-    // This should validate against database
-    if (email === 'demo@example.com' && password === 'demo123') {
-      const response = NextResponse.json(
-        { message: 'Login successful', user: { email } },
-        { status: 200 }
+    if (!backendResponse.ok) {
+      // Try to parse as JSON, but handle non-JSON responses gracefully
+      let errorData;
+      try {
+        errorData = await backendResponse.json();
+      } catch (e) {
+        // If response is not JSON, return a generic error
+        return NextResponse.json(
+          { message: 'Login failed with non-JSON response from backend' },
+          { status: backendResponse.status }
+        );
+      }
+      return NextResponse.json(
+        { message: errorData.detail || 'Login failed' },
+        { status: backendResponse.status }
       );
-
-      // Set session cookie
-      response.cookies.set('auth-token', 'demo-token-' + Date.now(), {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        maxAge: 60 * 60 * 24 * 7, // 7 days
-      });
-
-      return response;
     }
 
-    return NextResponse.json(
-      { message: 'Invalid email or password' },
-      { status: 401 }
-    );
+    const data = await backendResponse.json();
+    
+    // Set session cookie if needed
+    const response = NextResponse.json(data, { status: 200 });
+    
+    return response;
   } catch (error) {
     console.error('Login error:', error);
     return NextResponse.json(

@@ -1,48 +1,46 @@
-from sqlalchemy import Column, Integer, String, DateTime, Boolean, Float, Enum as SQLEnum
-from sqlalchemy.ext.declarative import declarative_base
+from sqlmodel import SQLModel, Field
 from datetime import datetime
 from typing import Optional
-from . import CategoryEnum, Base
+from enum import Enum
 
+# Category Enum definition
+class CategoryEnum(str, Enum):
+    Income = "Income"
+    Expense = "Expense"
+    Savings = "Savings"
+    Investment = "Investment"
+    Bill = "Bill"
+    Debt = "Debt"
+    Education = "Education"
+    Health = "Health"
+    Entertainment = "Entertainment"
 
-class FinanceTask(Base):
+# SQLModel database table design
+class FinanceTask(SQLModel, table=True):
     __tablename__ = "finance_task"
 
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(String, index=True)
-    title = Column(String, nullable=False)
-    description = Column(String, nullable=True)
-    category = Column(SQLEnum(CategoryEnum), nullable=False)
-    amount = Column(Float, nullable=True)
-    due_date = Column(DateTime, nullable=True)
-    completed = Column(Boolean, default=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    id: Optional[int] = Field(default=None, primary_key=True)
+    user_id: str = Field(index=True)
+    title: str = Field(nullable=False)
+    description: Optional[str] = Field(default=None)
+    category: CategoryEnum = Field(nullable=False)
+    amount: Optional[float] = Field(default=None)
+    due_date: Optional[datetime] = Field(default=None)
+    completed: bool = Field(default=False)
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
 
+# API Validation Models
+class FinanceTaskCreate(SQLModel):
+    user_id: str
+    title: str
+    category: CategoryEnum
+    description: Optional[str] = None
+    amount: Optional[float] = None
+    due_date: Optional[datetime] = None
 
-class FinanceTaskCreate:
-    def __init__(self, user_id: str, title: str, description: Optional[str] = None,
-                 category: CategoryEnum = None, amount: Optional[float] = None,
-                 due_date: Optional[datetime] = None):
-        self.user_id = user_id
-        self.title = title
-        self.description = description
-        self.category = category
-        self.amount = amount
-        self.due_date = due_date
-
-
-class FinanceTaskRead:
-    def __init__(self, id: int, user_id: str, title: str, description: Optional[str],
-                 category: CategoryEnum, amount: Optional[float], due_date: Optional[datetime],
-                 completed: bool, created_at: datetime, updated_at: datetime):
-        self.id = id
-        self.user_id = user_id
-        self.title = title
-        self.description = description
-        self.category = category
-        self.amount = amount
-        self.due_date = due_date
-        self.completed = completed
-        self.created_at = created_at
-        self.updated_at = updated_at
+class FinanceTaskRead(FinanceTaskCreate):
+    id: int
+    completed: bool
+    created_at: datetime
+    updated_at: datetime

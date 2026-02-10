@@ -44,7 +44,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className="antialiased bg-background text-foreground min-h-screen">
+      <body className={`${_geist.className} antialiased bg-background text-foreground min-h-screen`}>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

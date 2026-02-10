@@ -19,24 +19,42 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // TODO: Integrate with Better Auth
-    // For now, return a mock response
-    console.log('[v0] Signup attempt for:', { name, email });
-
-    // This should create user in database with password hashing
-    const response = NextResponse.json(
-      { message: 'Account created successfully', user: { name, email } },
-      { status: 201 }
-    );
-
-    // Set session cookie
-    response.cookies.set('auth-token', 'demo-token-' + Date.now(), {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 7, // 7 days
+    // Forward the request to the backend
+    const backendResponse = await fetch(`${process.env.BACKEND_URL || process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000'}/auth/register`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        name,
+        email,
+        password
+      }),
     });
 
+    if (!backendResponse.ok) {
+      // Try to parse as JSON, but handle non-JSON responses gracefully
+      let errorData;
+      try {
+        errorData = await backendResponse.json();
+      } catch (e) {
+        // If response is not JSON, return a generic error
+        return NextResponse.json(
+          { message: 'Signup failed with non-JSON response from backend' },
+          { status: backendResponse.status }
+        );
+      }
+      return NextResponse.json(
+        { message: errorData.detail || 'Signup failed' },
+        { status: backendResponse.status }
+      );
+    }
+
+    const data = await backendResponse.json();
+    
+    // Set session cookie if needed
+    const response = NextResponse.json(data, { status: 201 });
+    
     return response;
   } catch (error) {
     console.error('Signup error:', error);

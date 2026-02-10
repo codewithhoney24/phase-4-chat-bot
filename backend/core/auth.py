@@ -9,7 +9,8 @@ import bcrypt
 
 
 # Secret key for JWT - in production, use a strong random key
-SECRET_KEY = settings.auth_secret or "fallback-secret-key-for-development"
+# Ensure the fallback secret is at least 32 characters for HS256
+SECRET_KEY = settings.auth_secret or "this-is-a-32-byte-fallback-secret-key-for-dev"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 

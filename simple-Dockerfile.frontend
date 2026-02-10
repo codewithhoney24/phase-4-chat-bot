@@ -1,0 +1,7 @@
+# Simple nginx-based frontend image
+FROM nginx:alpine
+
+# Create a simple index.html for testing
+RUN echo '<!DOCTYPE html><html><head><title>Finance Todo AI Chatbot</title></head><body><h1>Finance Todo AI Chatbot Frontend Placeholder</h1><p>Backend API: http://todo-backend:8000</p></body></html>' > /usr/share/nginx/html/index.html
+
+EXPOSE 80

@@ -1,0 +1,121 @@
+# Dependencies
+node_modules
+**/node_modules
+__pycache__
+**/__pycache__
+venv/
+**/venv/
+.env
+**/.env
+.env.local
+**/.env.local
+.env.production
+**/.env.production
+.env.development
+**/.env.development
+
+# Build outputs
+.next
+**/.next
+build/
+**/build/
+dist/
+**/dist/
+out/
+**/out/
+.nyc_output
+**/.nyc_output
+coverage
+**/coverage
+
+# Logs
+*.log
+**/*.log
+npm-debug.log*
+**/npm-debug.log*
+yarn-debug.log*
+**/yarn-debug.log*
+yarn-error.log*
+**/yarn-error.log*
+
+# OS generated files
+.DS_Store
+**/.DS_Store
+.DS_Store?
+**/.DS_Store?
+._*
+**/._*
+.Spotlight-V100
+**/.Spotlight-V100
+.Trashes
+**/.Trashes
+ehthumbs.db
+**/ehthumbs.db
+Thumbs.db
+**/Thumbs.db
+
+# IDE
+.vscode
+**/.vscode
+.idea
+**/.idea
+*.swp
+**/*.swp
+*.swo
+**/*.swo
+*~
+**/*~
+
+# Git
+.git
+**/.git
+.gitignore
+**/.gitignore
+
+# Documentation
+*.md
+**/*.md
+*.txt
+**/*.txt
+
+# Docker related
+Dockerfile*
+**/Dockerfile*
+docker-compose*
+**/docker-compose*
+!docker-compose.yml
+!docker-compose.optimized.yml
+!docker-compose.prod.yml
+
+# Python
+*.pyc
+**/*.pyc
+*.pyo
+**/*.pyo
+*.pyd
+**/*.pyd
+.Python
+**/.Python
+*.so
+**/*.so
+
+# Testing
+.pytest_cache
+**/.pytest_cache
+.coverage
+**/.coverage
+htmlcov/
+**/htmlcov/
+
+# Next.js
+.next
+**/.next
+.next/cache
+**/.next/cache
+!.next/static
+!.next/static/**
+
+# Backend specific
+backend/__pycache__
+backend/venv
+backend/.venv
